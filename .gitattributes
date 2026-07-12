@@ -1,0 +1,22 @@
+# Auto-detect text files and normalize line endings.
+* text=auto
+
+# Shell scripts must always use LF (Unix) line endings
+# so Render (Linux) can execute them without issues.
+*.sh text eol=lf
+
+# Python files — LF
+*.py text eol=lf
+
+# Keep Windows batch files CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files — never mangle
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.zip binary
+*.onnx binary
+*.db binary

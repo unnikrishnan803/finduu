@@ -1,0 +1,70 @@
+# =============================================================================
+# FindU — Render Blueprint
+# =============================================================================
+# This file lets Render auto-configure your service.
+# Push it to GitHub then import the repo at https://dashboard.render.com/
+#
+# FREE TIER NOTES:
+#   • Web service spins down after 15 min of inactivity (cold start ~30 s).
+#   • 512 MB RAM — enough for InsightFace buffalo_sc model.
+#   • The InsightFace model (~50 MB) is downloaded during the build step.
+#   • Disk is ephemeral on free tier — media uploads are lost on redeploy.
+#     For persistent media files, add a Render Disk or use Cloudinary.
+# =============================================================================
+
+services:
+  - type: web
+    name: findu-backend
+    runtime: python
+    region: singapore          # closest free region; change to oregon/frankfurt etc.
+    plan: free
+    buildCommand: ./render_build.sh
+    startCommand: gunicorn findu_backend.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --timeout 120
+    rootDir: backend            # backend/ sub-folder inside the repo
+
+    # ── Environment variables ─────────────────────────────────────────────────
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: findu_backend.settings
+
+      - key: DJANGO_DEBUG
+        value: "0"
+
+      # Render auto-sets the service URL as RENDER_EXTERNAL_URL.
+      # Django's ALLOWED_HOSTS reads DJANGO_ALLOWED_HOSTS, so we map it here.
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com          # wildcard — covers all *.onrender.com domains
+
+      # Generate a strong secret key and paste it here:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true           # Render generates a random value on first deploy
+
+      # InsightFace — buffalo_sc (~50 MB, fast, fits in 512 MB RAM)
+      - key: INSIGHTFACE_MODEL
+        value: buffalo_sc
+
+      # Downloaded inside the project dir during build so it persists across
+      # restarts within the same Render instance (reset on redeploy).
+      - key: INSIGHTFACE_HOME
+        value: /opt/render/project/src/backend/.insightface
+
+      - key: FACE_MATCH_THRESHOLD
+        value: "0.45"
+
+      # DATABASE_URL is injected automatically if you attach a Render PostgreSQL
+      # database to this service. Leave blank to use SQLite (data lost on redeploy).
+      # - key: DATABASE_URL
+      #   fromDatabase:
+      #     name: findu-db
+      #     property: connectionString
+
+      # CORS — set to your Flutter Web domain if you deploy web.
+      # Leave blank to allow all origins (OK for mobile-only).
+      # - key: CORS_ALLOWED_ORIGINS
+      #   value: https://yourapp.web.app
+
+# Optional: uncomment to add a free PostgreSQL database (90-day free trial).
+# databases:
+#   - name: findu-db
+#     databaseName: findu
+#     plan: free

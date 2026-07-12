@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FindU Admin Panel</title>
+    <link rel="stylesheet" href="./styles.css?v=2" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">FU</div>
+        <div>
+          <h1>FindU Admin</h1>
+          <p>Manage profiles and enrollment images</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="button secondary" id="exportButton" type="button">Export JSON</button>
+        <button class="button danger" id="resetButton" type="button">Reset Demo Data</button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <nav class="tabs" aria-label="Admin sections">
+        <button class="tab active" data-tab="dashboard" type="button">Dashboard</button>
+        <button class="tab" data-tab="profiles" type="button">Manage Profiles</button>
+        <button class="tab" data-tab="add" type="button">Add Person</button>
+        <button class="tab" data-tab="analytics" type="button">Analytics</button>
+      </nav>
+
+      <section class="panel active" id="dashboardPanel">
+        <div class="stats-grid">
+          <article class="stat">
+            <span>Total Profiles</span>
+            <strong id="totalProfiles">0</strong>
+          </article>
+          <article class="stat">
+            <span>Total Face Images</span>
+            <strong id="totalFaceImages">0</strong>
+          </article>
+          <article class="stat">
+            <span>Total Scans</span>
+            <strong id="totalScans">0</strong>
+          </article>
+          <article class="stat">
+            <span>Success Rate</span>
+            <strong id="successRate">0%</strong>
+          </article>
+        </div>
+
+        <section class="section-block">
+          <div class="section-heading">
+            <h2>Recently Added</h2>
+            <button class="button primary" data-tab-jump="add" type="button">Add Person</button>
+          </div>
+          <div class="profile-list" id="recentProfiles"></div>
+        </section>
+      </section>
+
+      <section class="panel" id="profilesPanel">
+        <div class="section-heading">
+          <h2>Manage Profiles</h2>
+          <button class="button primary" data-tab-jump="add" type="button">Add Person</button>
+        </div>
+        <div class="toolbar">
+          <input id="searchInput" type="search" placeholder="Search name, role, college/company, skills" />
+          <select id="visibilityFilter" aria-label="Visibility filter">
+            <option value="all">All profiles</option>
+            <option value="searchable">Searchable only</option>
+            <option value="hidden">Hidden only</option>
+          </select>
+        </div>
+        <div class="profile-list" id="profileList"></div>
+      </section>
+
+      <section class="panel" id="addPanel">
+        <div class="section-heading">
+          <h2 id="formTitle">Add Person</h2>
+          <button class="button secondary" id="clearFormButton" type="button">Clear Form</button>
+        </div>
+
+        <form class="person-form" id="personForm">
+          <input id="profileId" type="hidden" />
+
+          <div class="form-grid">
+            <label>
+              <span>Name</span>
+              <input id="name" required type="text" placeholder="Full name" />
+            </label>
+            <label>
+              <span>Nickname</span>
+              <input id="nickname" type="text" placeholder="Optional nickname" />
+            </label>
+            <label>
+              <span>College / Company</span>
+              <input id="organization" type="text" placeholder="Institution or company" />
+            </label>
+            <label>
+              <span>Role</span>
+              <input id="role" type="text" placeholder="Student, developer, founder..." />
+            </label>
+          </div>
+
+          <label>
+            <span>Bio</span>
+            <textarea id="bio" rows="4" placeholder="Short public profile bio"></textarea>
+          </label>
+
+          <label>
+            <span>Skills</span>
+            <input id="skills" type="text" placeholder="Flutter, Django, AI" />
+          </label>
+
+          <label>
+            <span>Social Links</span>
+            <textarea id="socialLinks" rows="3" placeholder="Portfolio: https://example.com&#10;LinkedIn: https://linkedin.com/in/name"></textarea>
+          </label>
+
+          <div class="upload-grid">
+            <label class="upload-box">
+              <span>Profile Image</span>
+              <input id="profileImage" accept="image/*" type="file" />
+              <small>Shown on profile result page.</small>
+            </label>
+            <label class="upload-box">
+              <span>Face Images</span>
+              <input id="faceImages" accept="image/*" multiple type="file" />
+              <small>Upload 5 to 10 clear face photos for enrollment.</small>
+            </label>
+          </div>
+
+          <div class="preview-row">
+            <div>
+              <span class="preview-title">Profile Preview</span>
+              <div class="image-preview" id="profilePreview"></div>
+            </div>
+            <div>
+              <span class="preview-title">Face Image Preview</span>
+              <div class="face-preview" id="facePreview"></div>
+            </div>
+          </div>
+
+          <label class="switch-row">
+            <input id="isSearchable" type="checkbox" checked />
+            <span>Allow this profile to be found by face scan</span>
+          </label>
+
+          <div class="form-actions">
+            <button class="button primary" type="submit">Save Person</button>
+            <p id="formMessage" role="status"></p>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" id="analyticsPanel">
+        <div class="section-heading">
+          <h2>Analytics</h2>
+          <span class="muted">Demo metrics for the admin panel</span>
+        </div>
+        <div class="analytics-grid">
+          <article>
+            <h3>Enrollment Quality</h3>
+            <div id="enrollmentQuality"></div>
+          </article>
+          <article>
+            <h3>Recently Added Profiles</h3>
+            <div id="analyticsRecent"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js?v=2"></script>
+  </body>
+</html>

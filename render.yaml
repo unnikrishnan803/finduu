@@ -1,0 +1,79 @@
+# =============================================================================
+# FindU — Root Render Blueprint (all services in one file)
+# =============================================================================
+# This file lives at the ROOT of the Git repo (d:\flutter\findu\render.yaml).
+# It defines 3 Render services:
+#
+#   1. findu-backend    — Django API + InsightFace ML  (Web Service, Python)
+#   2. findu-admin      — Admin Panel HTML/JS          (Static Site)
+#   3. findu-web        — Flutter Web app              (Static Site)
+#
+# Push your entire repo to GitHub then go to:
+#   https://dashboard.render.com/ → New → Blueprint
+# and select this repo. All 3 services deploy at once.
+# =============================================================================
+
+services:
+
+  # ── 1. Django Backend ───────────────────────────────────────────────────────
+  - type: web
+    name: findu-backend
+    runtime: python
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: ./render_build.sh
+    startCommand: gunicorn findu_backend.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --timeout 120
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: findu_backend.settings
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: INSIGHTFACE_MODEL
+        value: buffalo_sc
+      - key: INSIGHTFACE_HOME
+        value: /opt/render/project/src/backend/.insightface
+      - key: FACE_MATCH_THRESHOLD
+        value: "0.45"
+
+  # ── 2. Admin Panel (Static Site) ────────────────────────────────────────────
+  # The admin_panel/ directory is pure HTML + JS.
+  # It calls the findu-backend URL directly (configured in admin_panel/app.js).
+  - type: web
+    name: findu-admin
+    runtime: static
+    region: singapore
+    plan: free
+    rootDir: admin_panel
+    staticPublishPath: .           # serve the admin_panel/ folder as-is
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html   # SPA fallback
+
+  # ── 3. Flutter Web App (Static Site) ────────────────────────────────────────
+  # Render runs the buildCommand, then serves the output folder.
+  - type: web
+    name: findu-web
+    runtime: static
+    region: singapore
+    plan: free
+    rootDir: .                     # repo root — Flutter project is here
+    buildCommand: bash render_flutter_build.sh
+    staticPublishPath: build/web   # output of `flutter build web`
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html   # Flutter SPA routing
