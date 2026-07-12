@@ -22,7 +22,7 @@ echo "============================================="
 echo ""
 
 FLUTTER_VERSION="3.32.0"     # Pin to a stable version
-FLUTTER_DIR="/opt/flutter"
+FLUTTER_DIR=".flutter-sdk"
 
 # ── 1. Install Flutter SDK ────────────────────────────────────────────────────
 echo "[1/4] Setting up Flutter SDK..."
@@ -35,7 +35,8 @@ else
     curl -fsSL \
         "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
         -o /tmp/flutter.tar.xz
-    tar xf /tmp/flutter.tar.xz -C /opt/
+    tar xf /tmp/flutter.tar.xz -C .
+    mv flutter "$FLUTTER_DIR"
     rm /tmp/flutter.tar.xz
     echo "      Flutter downloaded and extracted."
 fi
