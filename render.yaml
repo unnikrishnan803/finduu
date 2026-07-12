@@ -46,7 +46,6 @@ services:
   - type: web
     name: findu-admin
     runtime: static
-    plan: free
     rootDir: admin_panel
     staticPublishPath: .           # serve the admin_panel/ folder as-is
     headers:
@@ -63,7 +62,6 @@ services:
   - type: web
     name: findu-web
     runtime: static
-    plan: free
     rootDir: .                     # repo root — Flutter project is here
     buildCommand: bash render_flutter_build.sh
     staticPublishPath: build/web   # output of `flutter build web`
